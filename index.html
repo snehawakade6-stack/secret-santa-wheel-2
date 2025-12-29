@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>🎁 Secret Santa Wheel</title>
+
+<style>
+body{
+  background:#0f172a;
+  color:white;
+  font-family:Arial, sans-serif;
+  text-align:center;
+}
+canvas{
+  display:block;
+  margin:20px auto;
+}
+button{
+  padding:12px 30px;
+  font-size:18px;
+  border:none;
+  border-radius:8px;
+  background:#22c55e;
+  cursor:pointer;
+}
+#result{
+  margin-top:20px;
+  font-size:22px;
+  color:#facc15;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎯 Secret Santa Wheel</h1>
+
+<canvas id="wheel" width="400" height="400"></canvas>
+
+<button id="spinBtn">SPIN</button>
+
+<div id="result"></div>
+
+<script>
+const names = [
+ "anuja","anand","jyoti","sneha","akshata","omkar",
+ "pratik","rani","durga","pavan","shiva","dhanraj",
+ "krishna","rohit","soham","shubham","navnath","ajinath"
+];
+
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+const radius = canvas.width / 2;
+let angle = 0;
+let spinning = false;
+
+let myResult = localStorage.getItem("mySecretSanta");
+
+function drawWheel(){
+  ctx.clearRect(0,0,400,400);
+  const slice = 2 * Math.PI / names.length;
+
+  for(let i=0;i<names.length;i++){
+    const start = angle + i*slice;
+    const end = start + slice;
+
+    ctx.beginPath();
+    ctx.moveTo(radius,radius);
+    ctx.arc(radius,radius,radius,start,end);
+    ctx.fillStyle = `hsl(${i*360/names.length},70%,60%)`;
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(radius,radius);
+    ctx.rotate(start + slice/2);
+    ctx.textAlign="right";
+    ctx.fillStyle="#000";
+    ctx.font="14px Arial";
+    ctx.fillText(names[i], radius-10, 5);
+    ctx.restore();
+  }
+}
+
+function spin(){
+  if(spinning) return;
+
+  if(myResult){
+    document.getElementById("result").innerText =
+      `🎉 Congrats! You are "${myResult}" Secret Santa`;
+    return;
+  }
+
+  spinning = true;
+  let spinAngle = Math.random()*3000 + 2000;
+  let start = null;
+
+  function animate(timestamp){
+    if(!start) start = timestamp;
+    let progress = timestamp - start;
+
+    angle += 0.2;
+    drawWheel();
+
+    if(progress < spinAngle){
+      requestAnimationFrame(animate);
+    }else{
+      spinning = false;
+      const pick = names[Math.floor(Math.random()*names.length)];
+      myResult = pick;
+      localStorage.setItem("mySecretSanta", pick);
+
+      document.getElementById("result").innerText =
+        `🎉 Congrats! You are "${pick}" Secret Santa`;
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+document.getElementById("spinBtn").addEventListener("click", spin);
+
+// initial draw
+drawWheel();
+</script>
+
+</body>
+</html>
